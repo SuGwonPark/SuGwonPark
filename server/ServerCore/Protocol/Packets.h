@@ -442,4 +442,15 @@ struct RES_PartyMemberStatPacket
     PacketHeader header;
     PartyMemberStat stat;
 };
+
+// 다이스 결과
+struct RES_LootDicePacket
+{
+    PacketHeader header;
+    uint64_t dropUID;
+    uint32_t itemID;
+    uint32_t count;
+    uint64_t winnerID;
+    uint8_t entryCount;
+};
 #pragma pack(pop)

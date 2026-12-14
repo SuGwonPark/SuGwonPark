@@ -249,7 +249,7 @@ void Account::SelectCharacter(ClientProxySessionRef session, uint64_t playerID)
         return;
     uint64_t userUID = session->GetUserUID();
 
-    GameDB::Instance().PushTask([session, userUID, playerID](mysqlx::Session& db) {
+    GameDB::Instance().PushTask(playerID,[session, userUID, playerID](mysqlx::Session& db) {
         RES_SelectCharacterPacket res{};
         res.header.id = PKT_S_SELECT_CHARACTER;
         res.header.size = sizeof(res);

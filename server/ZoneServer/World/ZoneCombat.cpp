@@ -651,7 +651,7 @@ int32_t Zone::ApplySkillEffect(
             // 디버프 적용
             case SkillEffectType::Debuff: {
                 monster.AddStatEffect(
-                    effect.statType, effect.valueType, effect.value,
+                    effect.statType, effect.valueType, Combat::ToStatEffectValue(effect),
                     now + std::chrono::milliseconds(effect.durationMs));
             }
             break;

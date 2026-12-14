@@ -18,8 +18,16 @@ enum class RewardDeliveryType : uint8_t
     None = 0,
     Direct = 1, // 바로 획득 (인벤토리에 즉시 지급)
     Drop = 2,   // 필드에 드랍 (줍기 필요)
-    Dice = 3,   // 주사위 (파티원 굴려서 분배)
-    Mail = 4,   // 우편 지급 (인벤토리 가득 찼을 때 등)
+    Mail = 3,   // 우편 지급 (인벤토리 가득 찼을 때 등)
+};
+
+// 파티 아이템 획득 방식 (파티장이 설정)
+enum class PartyLootRule : uint8_t
+{
+    None = 0,
+    Free = 1, // 자유: 파티원 누구나 먼저 줍는 사람
+    RoundRobin = 2, // 순차: 파티원이 돌아가며 1개씩
+    Dice = 3,       // 주사위: 획득 대상 전원 자동 굴림, 최고값이 획득
 };
 
 // 보상 타입

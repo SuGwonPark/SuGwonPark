@@ -52,6 +52,12 @@ bool RewardTemplate::Load()
 		if (d.type != RewardItemType::Exp && d.value == 0) throw std::invalid_argument("Asset/Item은 Value가 필요");
 		if (!itemIDs.insert(d.id).second) throw std::invalid_argument("중복 ID " + r.Str("ID"));
 
+        const bool isItem = d.type == RewardItemType::Item;
+        if (!isItem && d.delivery != RewardDeliveryType::Direct && d.delivery != RewardDeliveryType::Mail)
+            throw std::invalid_argument("Exp/Asset은 DeliveryType Direct 또는 Mail");
+        if (isItem && d.delivery != RewardDeliveryType::Drop && d.delivery != RewardDeliveryType::Mail)
+            throw std::invalid_argument("Item은 DeliveryType Drop 또는 Mail");
+
 		RewardItemGroup& group = itemGroups_[d.groupID];
 
 		// ItemGroupData 세팅
@@ -110,6 +116,7 @@ bool RewardTemplate::Validate() const
 	return ok;
 }
 
+// 리워드 보상 리스트
 void RewardTemplate::Roll(uint32_t groupID, std::vector<RewardResult>& out) const
 {
 	auto it = groups_.find(groupID);
@@ -119,6 +126,7 @@ void RewardTemplate::Roll(uint32_t groupID, std::vector<RewardResult>& out) cons
 		RollItemGroup(reward, out);
 }
 
+// 리워드 보상 그룹 테이블 Pick
 void RewardTemplate::RollItemGroup(const RewardData& reward, std::vector<RewardResult>& out) const
 {
 	auto it = itemGroups_.find(reward.itemGroupID);

@@ -14,15 +14,11 @@ inline WorkStealingThreadPool& GlobalWorkerPool() {
 template<typename T>
 class JobSerializer : public std::enable_shared_from_this<T> {
 public:
-	// 어느 스레드에서 호출해도 안전(DB 스레드, 네트워크 스레드 등)
-	void Post(Job job) {
-		jobQueue_->Push(std::move(job));
-
-		// 큐를 비우는 일을 워커에 예약. 이미 누가 돌리는 중이면 Execute()가 바로 return한다.
-		GlobalWorkerPool().Post([self = this->shared_from_this(), queue = jobQueue_]() {
-			queue->Execute();
-			});
-	}
+  void Post(Job job)
+  {
+      if (jobQueue_->Push(std::move(job)))
+          GlobalWorkerPool().Post([self = this->shared_from_this(), queue = jobQueue_]() { queue->Execute(); });
+  }
 
 private:
 	JobQueueRef jobQueue_ = std::make_shared<JobQueue>();

@@ -22,6 +22,8 @@ ClientProxySession::~ClientProxySession()
 
 void ClientProxySession::Start()
 {
+    boost::system::error_code ignore;
+    socket_.set_option(tcp::no_delay(true), ignore);
     isConnected_.store(true);
     // 클라이언트 연결 상태 확인용 헬퍼 함수
     EnableKeepAlive(socket_);
@@ -136,6 +138,8 @@ void ClientProxySession::RoutePacket(uint16_t packetID, uint8_t* packet, uint16_
     switch (packetID)
     {
         case PKT_C_LOGIN:
+            if (size < sizeof(REQ_LoginPacket))
+                return;
             Account::GetInstance()->Login(shared_from_this(), reinterpret_cast<REQ_LoginPacket*>(packet));
             return;
         case PKT_C_CHARACTER_LIST:
@@ -195,6 +199,9 @@ void ClientProxySession::RoutePacket(uint16_t packetID, uint8_t* packet, uint16_
 
 void ClientProxySession::OnZone1LeaveCompleted(uint32_t nextZoneID)
 {
+    // 현재 채널 삭제 이 후 진행
+    LeaveChannel();
+
     auto channelID = ZoneManager::GetInstance()->AcquireChannel(nextZoneID);
     if (!channelID)
     {

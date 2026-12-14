@@ -19,6 +19,10 @@ inline constexpr float CAST_MOVE_EPSILON = 0.1f;         // 시전 시작 위치
 
 inline constexpr float PARTY_STAT_INTERVAL_SEC = 0.5f; // 파티원 스탯 전송 주기 (바뀐 것만)
 
+// 보상
+inline constexpr float REWARD_RANGE = 50.f;                  // 몬스터 기준 이 거리 안에 있어야 보상 (파티원 포함)
+inline constexpr uint32_t PARTY_BONUS_PER_MEMBER = 1000; // 파티원 1명 추가당 경험치 +10% (만분율)
+
 // 아이템 드랍
 inline constexpr int DROP_OWNER_SEC = 30;    // 기여도 1등이 주울 수 있는 시간
 inline constexpr int DROP_DESPAWN_SEC = 120; // 바닥 아이템이 사라지는 시간

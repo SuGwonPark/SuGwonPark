@@ -144,15 +144,23 @@ void PartyManager::Answer(const ClientProxySessionRef& target, uint64_t inviterI
 
     std::lock_guard<std::mutex> lock(lock_);
 
-    // 파티 초대 목록 확인
+    // 파티 초대 목록 리스트 확인
     auto it = invites_.find(targetID);
     if (it == invites_.end())
         return SendResult(target, PartyResult::InviteExpired);
 
-    // 초대 유효 시간 만료
+    // 초대 리스트에서 InviterID로 확인
     auto t = it->second.find(inviterID);
+    if (t == it->second.end())
+        return SendResult(target, PartyResult::InviteExpired);
+
     const bool expired = std::chrono::steady_clock::now() >= t->second;
-    invites_.erase(it);
+    // 유효 만료된 파티 초대 목록 1개만 지움
+    it->second.erase(t);
+
+    // 목록이 비어 있으면 리스트에서 삭제
+    if (it->second.empty())
+        invites_.erase(it);
 
     if (expired)
         return SendResult(target, PartyResult::InviteExpired);
@@ -164,8 +172,7 @@ void PartyManager::Answer(const ClientProxySessionRef& target, uint64_t inviterI
     if (!accept)
     {
         if (inviter)
-            SendResult(inviter, PartyResult::Declined);
-        return;
+            return SendResult(inviter, PartyResult::Declined);
     }
 
     if (!inviter || inviter->GetState() != SessionState::InGame)

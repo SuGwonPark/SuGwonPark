@@ -23,6 +23,16 @@
     <ClCompile Include="World\AoiGrid.cpp" />
     <ClCompile Include="Combat\Combat.cpp" />
     <ClCompile Include="World\ZoneCombat.cpp" />
+    <ClCompile Include="World\ZonePacket.cpp" />
+    <ClCompile Include="World\ZoneMonster.cpp" />
+    <ClCompile Include="World\ZoneReward.cpp" />
+    <ClCompile Include="World\ZoneDrop.cpp" />
+    <ClCompile Include="World\ZoneAoi.cpp" />
+    <ClCompile Include="World\ZoneItem.cpp" />
+    <ClCompile Include="World\ZoneParty.cpp" />
+    <ClCompile Include="World\ZoneMove.cpp" />
+    <ClCompile Include="World\ZoneSend.cpp" />
+    <ClCompile Include="World\DropSystem.cpp" />
     <ClCompile Include="Item\Inventory.cpp" />
     <ClCompile Include="Object\Monster.cpp" />
     <ClCompile Include="Main_Zone.cpp" />
@@ -60,6 +70,9 @@
     <ClInclude Include="Game\ZoneData.h" />
     <ClInclude Include="Network\GatewaySession.h" />
     <ClInclude Include="World\ZoneConstants.h" />
+    <ClInclude Include="World\ZoneInfo.h" />
+    <ClInclude Include="World\DropSystem.h" />
+    <ClInclude Include="World\PartyMirror.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Template\ItemOptionTemplate.h" />
     <ClInclude Include="Template\ItemSubOptionTemplate.h" />

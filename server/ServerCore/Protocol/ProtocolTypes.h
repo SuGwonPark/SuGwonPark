@@ -78,7 +78,8 @@ struct DropInfo
     uint32_t count;
     float x, y, z;
     uint64_t ownerID;       // 우선권 가진 플레이어 (0 = 누구나)
-    uint32_t ownerRemainMs; // 우선권 남은 시간 (0이면 누구나 주울 수 있음)
+    uint64_t ownerPartyID;  // 우선권 파티 - 자유 획득 (0 = 없음)
+    uint32_t ownerRemainMs; // 우선권 남은 시간 (0이면 누구나)
 };
 
 struct ItemOptionInfo
@@ -144,6 +145,13 @@ struct PartyMemberInfo
     int32_t maxHp;
     int32_t mp;
     int32_t maxMp;
+};
+
+// 주사위 결과 1명
+struct LootDiceEntry
+{
+    uint64_t playerID;
+    uint8_t roll; // 1 ~ 100
 };
 
 #pragma pack(pop)

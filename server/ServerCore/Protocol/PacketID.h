@@ -74,6 +74,7 @@ enum PacketID : uint16_t
     PKT_S_EQUIP_FAIL = 7015,
     PKT_S_EQUIPMENT = 7016,     // 장착 칸 목록 (입장: 전체 / 변경: 해당 칸)
     PKT_S_EQUIP_CHANGED = 7017, // 외형 변경 (주변 브로드캐스트)
+    PKT_S_LOOT_DICE = 7018,     // 주사위 결과 (획득 대상에게)
 
     // 파티(8000 ~) : GatewayServer에서 처리
     PKT_C_PARTY_INVITE = 8001,        // 초대 (targetPlayerID)

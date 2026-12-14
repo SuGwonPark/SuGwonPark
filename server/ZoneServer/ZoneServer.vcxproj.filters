@@ -93,6 +93,36 @@
     <ClCompile Include="World\ZoneCombat.cpp">
       <Filter>World</Filter>
     </ClCompile>
+    <ClCompile Include="World\ZonePacket.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneMonster.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneReward.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneDrop.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneAoi.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneItem.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneParty.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneMove.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSend.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\DropSystem.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
     <ClCompile Include="Combat\StatusEffects.cpp">
       <Filter>Combat</Filter>
     </ClCompile>
@@ -109,6 +139,15 @@
     </ClInclude>
     <ClInclude Include="pch.h" />
     <ClInclude Include="World\ZoneConstants.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\ZoneInfo.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\DropSystem.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\PartyMirror.h">
       <Filter>World</Filter>
     </ClInclude>
     <ClInclude Include="Object\Monster.h">

@@ -1,10 +1,13 @@
 ﻿#pragma once
+#pragma once
 #include "ServerCore/JobSystem/JobSerializer.h"
 #include "ServerCore/Protocol/ProtocolTypes.h"
 
 #include "Combat/CombatStat.h"
 
 #include "World/AoiGrid.h"
+#include "World/DropSystem.h"
+#include "World/PartyMirror.h"
 
 class Player;
 using PlayerRef = std::shared_ptr<Player>;
@@ -18,15 +21,15 @@ struct SkillData;
 struct HitArea;
 struct REQ_SkillCastPacket;
 
-struct DropItem
+// DropOwner, DropItem → World/DropSystem.h
+
+// 보상 그룹 (파티 / 솔로)
+struct RewardGroup
 {
-    uint64_t dropUID;
-    uint32_t itemID;
-    uint32_t count;
-    float x, y, z;
-    uint64_t ownerID;                                 // 우선권 (0 = 누구나)
-    std::chrono::steady_clock::time_point ownerUntil; // 이 시각 전까지는 ownerID만 주울 수 있음
-    std::chrono::steady_clock::time_point despawnAt;  // 이 시각에 사라짐
+    uint64_t partyID = 0;
+    uint64_t playerID = 0;
+    int64_t damage = 0;
+    std::vector<PlayerRef> recipients; // 근처 그룹원
 };
 
 // 스킬 판정 결과 (대상 / 방향 / 이펙트 중심)
@@ -188,6 +191,45 @@ class Zone : public JobSerializer<Zone>
     void GiveRewards(const PlayerRef& player, const std::vector<RewardResult>& rewards);
     void DistributeRewards(const Monster& monster);
 
+    void BuildRewardGroups(const Monster& monster, std::vector<RewardGroup>& out) const;
+    // 경험치/골드: 데미지 준 전원에게 기여도 비율로
+    void DistributeExpGold(const std::vector<RewardGroup>& groups, uint64_t totalExp, uint64_t totalGold);
+    // 드랍 아이템: 1등 그룹(파티/솔로)만
+     void DistributeDrops(
+        const Monster& monster, const std::vector<RewardGroup>& groups, const std::vector<RewardResult>& drops);
+
+    // 보상 받을 수 있는 상태인지 체크
+    bool CanReceiveReward(const Player& player, const Monster& monster) const;
+    // 그룹(파티 or 솔로) 인원 체크
+    void CollectRewardRecipients(
+        uint64_t partyID, uint64_t playerID, const Monster& monster, std::vector<PlayerRef>& out) const;
+
+    void SpawnLootDrop(
+        const Monster& monster,
+        const RewardResult& r,
+        uint64_t partyID,
+        const std::vector<PlayerRef>& recipients,
+        std::chrono::steady_clock::time_point now);
+
+    uint64_t NextRoundRobin(uint64_t partyID, const std::vector<PlayerRef>& recipients);
+    void RollLootDice(
+        const Monster& monster,
+        const RewardResult& r,
+        const std::vector<PlayerRef>& recipients,
+        std::chrono::steady_clock::time_point now);
+
+    PartyLootRule GetLootRule(uint64_t partyID) const;
+    void ReleasePartyLootIfEmpty(uint64_t partyID);
+
+    uint64_t SpawnDrop(
+        uint32_t itemID,
+        uint32_t count,
+        float x,
+        float y,
+        float z,
+        const DropOwner& onwer,
+        std::chrono::steady_clock::time_point now);
+
     void RegenPlayers();
 
     void SendPlayerStat(const PlayerRef& to, const PlayerRef& player);
@@ -223,16 +265,6 @@ class Zone : public JobSerializer<Zone>
     void OnMonsterCellChanged(Monster& monster, AoiCell from, AoiCell to);
     // 몬스터 위치는 반드시 이 함수로만 바꾼다 (격자 동기화)
     bool MoveMonsterToward(Monster& monster, float tx, float ty, float tz, float step, float stopDist);
-
-    // 필드 아이템 드랍
-    void SpawnDrop(
-        uint32_t itemID,
-        uint32_t count,
-        float x,
-        float y,
-        float z,
-        uint64_t ownerID,
-        std::chrono::steady_clock::time_point now);
 
     // 드랍 정보 전달
     void UpdateDrops(std::chrono::steady_clock::time_point now);
@@ -274,8 +306,7 @@ class Zone : public JobSerializer<Zone>
     std::unordered_map<uint64_t, PlayerRef> players_;
 
     float partyStatTimer_ = 0.f;
-    std::unordered_map<uint64_t, uint64_t> partyOf_;              // playerID, partyID
-    std::unordered_map<uint64_t, PartyMemberStat> partyStatSent_; // 마지막으로 보낸 파티원 스탯 정보
+    PartyMirror party_; // Gateway 파티 정보 사본 + 파티원 스탯 보낸 기록 (World/PartyMirror.h)
 
     std::unordered_set<uint64_t> castingPlayers_;
     std::unordered_map<uint64_t, PlayerRef> sessionToPlayer_; // sessionID -> Player (신규)
@@ -297,10 +328,8 @@ class Zone : public JobSerializer<Zone>
     // AOI 시야 범위
     AoiGrid playerGrid_;
     AoiGrid monsterGrid_;
-    AoiGrid dropGrid_;
 
-    std::unordered_map<uint64_t, DropItem> drops_;
-    uint64_t nextDropUID_ = 0;
+    DropSystem drops_; // 바닥 아이템 목록 + 격자 (World/DropSystem.h)
 
     // 틱 측정 (부하 테스트용)
     float tickStatTimer_ = 0.f;
